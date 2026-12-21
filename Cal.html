@@ -1,0 +1,212 @@
+
+<!DOCTYPE html>
+<html>
+<head>
+<title>My Cute Calculator</title>
+
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+<style>
+* {
+  box-sizing: border-box;
+}
+
+body {
+  background: #ffe4ef;
+  font-family: Arial, sans-serif;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  min-height: 100vh;
+  margin: 0;
+}
+
+.calculator {
+  background: white;
+  padding: 25px;
+  width: 320px;
+  border-radius: 25px;
+  box-shadow: 0 8px 25px #e8a6bd;
+}
+
+h2 {
+  color: #e75480;
+  text-align: center;
+}
+
+#display {
+  width: 100%;
+  height: 65px;
+  margin-bottom: 15px;
+  border: 2px solid #ffc1d6;
+  border-radius: 12px;
+  text-align: right;
+  font-size: 27px;
+  padding: 10px;
+  color: #333;
+  background: #fff8fb;
+}
+
+.buttons {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 10px;
+}
+
+button {
+  height: 55px;
+  border: none;
+  border-radius: 12px;
+  background: #ffd0e0;
+  color: #7b3150;
+  font-size: 20px;
+  cursor: pointer;
+}
+
+button:active {
+  background: #e75480;
+  color: white;
+}
+
+.operator {
+  background: #f49cba;
+  color: white;
+}
+
+.clear {
+  background: #e75480;
+  color: white;
+}
+
+.equal {
+  background: #d94b83;
+  color: white;
+  grid-column: span 2;
+}
+</style>
+</head>
+
+<body>
+
+<div class="calculator">
+
+<h2>🌸 My Calculator 🌸</h2>
+
+<input type="text" id="display" value="0" readonly>
+
+<div class="buttons">
+
+<button class="clear" onclick="clearDisplay()">C</button>
+<button onclick="deleteLast()">⌫</button>
+<button class="operator" onclick="addOperator('/')">÷</button>
+<button class="operator" onclick="addOperator('*')">×</button>
+
+<button onclick="addNumber('7')">7</button>
+<button onclick="addNumber('8')">8</button>
+<button onclick="addNumber('9')">9</button>
+<button class="operator" onclick="addOperator('-')">−</button>
+
+<button onclick="addNumber('4')">4</button>
+<button onclick="addNumber('5')">5</button>
+<button onclick="addNumber('6')">6</button>
+<button class="operator" onclick="addOperator('+')">+</button>
+
+<button onclick="addNumber('1')">1</button>
+<button onclick="addNumber('2')">2</button>
+<button onclick="addNumber('3')">3</button>
+<button onclick="addDecimal()">.</button>
+
+<button onclick="addNumber('0')">0</button>
+<button class="equal" onclick="calculate()">=</button>
+
+</div>
+</div>
+
+<script>
+let expression = "";
+let newNumber = true;
+
+const display = document.getElementById("display");
+
+function updateDisplay() {
+  display.value = expression || "0";
+}
+
+function addNumber(number) {
+  if (newNumber) {
+    expression += number;
+    newNumber = false;
+  } else {
+    expression += number;
+  }
+  updateDisplay();
+}
+
+function addOperator(operator) {
+  if (!expression && operator !== "-") return;
+
+  if (/[+\-*/.]$/.test(expression)) {
+    expression = expression.slice(0, -1);
+  }
+
+  expression += operator;
+  newNumber = false;
+  updateDisplay();
+}
+
+function addDecimal() {
+  let parts = expression.split(/[+\-*/]/);
+  let last = parts[parts.length - 1];
+
+  if (!last.includes(".")) {
+    expression += ".";
+    updateDisplay();
+  }
+}
+
+function clearDisplay() {
+  expression = "";
+  newNumber = true;
+  updateDisplay();
+}
+
+function deleteLast() {
+  expression = expression.slice(0, -1);
+  updateDisplay();
+}
+
+function calculate() {
+  try {
+    if (!expression || /[+\-*/.]$/.test(expression)) {
+      display.value = "Error";
+      expression = "";
+      newNumber = true;
+      return;
+    }
+
+    if (!/^[0-9+\-*/.]+$/.test(expression)) {
+      throw new Error("Invalid");
+    }
+
+    let result = Function(
+      '"use strict"; return (' + expression + ')'
+    )();
+
+    if (!Number.isFinite(result)) {
+      throw new Error("Invalid result");
+    }
+
+    expression = String(Number(result.toPrecision(12)));
+    newNumber = true;
+    updateDisplay();
+
+  } catch (error) {
+    display.value = "Error";
+    expression = "";
+    newNumber = true;
+  }
+}
+</script>
+
+</body>
+</html>
